@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mapeamento de cotações poliamida 6.6 — Dez/2025</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary-blue:#00549A;
+      --ok:#22c55e; --bad:#ef4444;
+      --white:#fff; --light-bg:#F8F9FA; --dark-text:#0f172a; --muted:#64748b;
+      --border:#e2e8f0; --shadow:0 4px 15px rgba(0,0,0,.07);
+      /* tons de azul (forte → claro) */
+      --blue-strong:#0b3b8c;     /* Juheshun */
+      --blue-2:#1956b3;          /* Huayang */
+      --blue-3:#3f7fe0;          /* Anhui Haoyuan */
+      --blue-4:#78a8f5;          /* Uniking */
+      --blue-light:#adc6ff;      /* Invista (baseline, apenas nomes) */
+    }
+    *{box-sizing:border-box}
+    body{font-family:'Poppins',sans-serif;background:var(--light-bg);color:var(--dark-text);margin:0;padding:24px}
+    .container{max-width:1200px;margin:auto}
+    .card{background:var(--white);padding:24px 28px;border-radius:12px;box-shadow:var(--shadow);margin-bottom:22px}
+    header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:4px solid var(--primary-blue);padding-bottom:14px}
+    header .logo{max-height:70px}
+    header .title-group{text-align:right}
+    header h1{margin:0;font-size:1.8rem;font-weight:700;color:var(--primary-blue)}
+    header h2{margin:6px 0 0;font-size:1.05rem;font-weight:400;color:var(--muted)}
+    .section-title{font-size:1.4rem;font-weight:600;margin:10px 0 18px}
+    .chart-container-sm{width:100%;height:360px}
+    .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+    .info-card{background:var(--light-bg);border:1px solid var(--border);border-radius:10px;padding:16px}
+    .info-card h4{margin:0 0 6px;font-size:1rem;color:var(--muted)}
+    .info-card .val{font-size:1.25rem;font-weight:700}
+    table{width:100%;border-collapse:collapse;font-size:1rem;margin-top:14px}
+    th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border)}
+    thead th{font-weight:700;color:var(--primary-blue)}
+    tbody tr:nth-child(even){background:var(--light-bg)}
+    .good{color:var(--ok);font-weight:700}
+    .bad{color:var(--bad);font-weight:700}
+    .bottom-actions{text-align:center;margin-top:10px}
+    .bottom-link-btn{display:inline-block;text-decoration:none;padding:12px 20px;border-radius:10px;border:1px solid var(--primary-blue);color:#fff;background:var(--primary-blue);font-weight:700;box-shadow:0 6px 14px rgba(0,84,154,.25)}
+    .controls-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0 0}
+    .btn{padding:8px 12px;border:1px solid var(--border);background:#fff;border-radius:8px;cursor:pointer;font-weight:600}
+    .btn-primary{background:var(--primary-blue);color:#fff;border-color:var(--primary-blue)}
+    /* modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:50}
+    .modal{background:#fff;max-width:520px;width:92%;border-radius:12px;box-shadow:var(--shadow);padding:18px}
+    .months-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+    .month-btn{padding:10px;border:1px solid var(--border);border-radius:8px;cursor:pointer;text-align:center}
+    .month-btn.active{background:var(--primary-blue);color:#fff;border-color:var(--primary-blue)}
+    footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--border);font-size:.95rem;color:var(--muted);text-align:center}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <div class="card">
+      <header>
+        <img src="https://empresas.tramontina.com.br/webruntime/org-asset/ef4c16ca4b/resource/0818c0000030FTI" alt="Tramontina" class="logo">
+        <div class="title-group">
+          <h1>Mapeamento de cotações poliamida 6.6</h1>
+          <h2>Dezembro de 2025 • Baseline: Invista (EUA)</h2>
+        </div>
+      </header>
+    </div>
+
+    <!-- GRÁFICO Δ% (ordenado: maior desconto primeiro) -->
+    <div class="card">
+      <h2 class="section-title">Variação % de Custo: cotações vs. Invista (baseline 0%)</h2>
+      <div class="chart-container-sm">
+        <canvas id="deltaChart"></canvas>
+      </div>
+
+      <div class="grid-3" style="margin-top:16px">
+        <div class="info-card"><h4>Melhor custo vs. Invista</h4><div class="val" id="best-info">—</div></div>
+        <div class="info-card"><h4>Pior custo vs. Invista</h4><div class="val" id="worst-info">—</div></div>
+        <div class="info-card"><h4>Custo médio (CHN) — 4 fabricantes</h4><div class="val" id="avg-info">—</div></div>
+      </div>
+    </div>
+
+    <!-- PROJEÇÃO -->
+    <div class="card">
+      <h2 class="section-title">Projeção de custo evitado — MOQ mínimo 22 t/mês (22.000 kg/mês)</h2>
+      <div class="controls-row">
+        <button class="btn btn-primary" id="btnMeses">Selecionar n° meses</button>
+        <div id="rangeInfo" style="color:#64748b"></div>
+      </div>
+      <table id="saving-table">
+        <thead>
+          <tr>
+            <th>Fornecedor (origem)</th>
+            <th>Custo (R$/kg)</th>
+            <th>Variação de custo estimada (R$)</th>
+            <th>Competitividade (Δ% vs. Invista)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="bottom-actions">
+        <a class="bottom-link-btn" href="https://docs.google.com/spreadsheets/d/1OC-Zxrq4MOTli9zzs2AEtqBxPqd8LOqXA0ZQoyp9XvA/edit?usp=sharing" target="_blank" rel="noopener">Abrir planilha-base</a>
+      </div>
+    </div>
+
+    <footer>Desenvolvido por <strong>Ronier Cezar</strong></footer>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3>Selecione o horizonte (meses)</h3>
+      <div class="months-grid" id="monthsGrid"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px">
+        <button class="btn" id="btnFechar">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Base (R$/kg)
+    const baseline = { key:'invista', name:'Invista (EUA)', cost:17.73, color:'var(--blue-light)' };
+    const suppliers = [
+      { key:'juheshun', name:'Juheshun (CHN)',      cost:14.09, color:'var(--blue-strong)' },
+      { key:'huayang',  name:'Huayang (CHN)',       cost:14.06, color:'var(--blue-2)' },
+      { key:'anhui',    name:'Anhui Haoyuan (CHN)', cost:14.47, color:'var(--blue-3)' },
+      { key:'uniking',  name:'Uniking (CHN)',       cost:16.37, color:'var(--blue-4)' },
+      baseline
+    ];
+    const MOQ_MENSAL = 22000;
+    let mesesHorizonte = 1; // inicia em 1
+
+    const formatBRL = v => (Number.isFinite(v)? v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : '—');
+    const cssVarToColor = val => {
+      const m = String(val).match(/var\((--[^)]+)\)/);
+      const varName = m ? m[1] : val;
+      const c = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      return c || val;
+    };
+
+    function deltaPct(s){ return (s.cost / baseline.cost - 1) * 100; }
+
+    // ===== Gráfico (ordenado por Δ% ascendente: mais negativo primeiro)
+    let deltaChart;
+    function renderDeltaChart(){
+      const comps = suppliers.filter(s=>s.key!==baseline.key)
+        .slice()
+        .sort((a,b)=> deltaPct(a) - deltaPct(b)); // ordena pelo maior desconto (mais negativo)
+
+      const labels = comps.map(s=>s.name);
+      const deltas = comps.map(s=> deltaPct(s));
+      const colors = comps.map(s=> cssVarToColor(s.color));
+
+      const ctx = document.getElementById('deltaChart').getContext('2d');
+      if (deltaChart) deltaChart.destroy();
+      deltaChart = new Chart(ctx,{
+        type:'bar',
+        data:{ labels, datasets:[{
+          label:'Δ % vs. Invista',
+          data:deltas,
+          backgroundColor:colors,
+          borderColor:colors,
+          borderWidth:1,
+          borderRadius:6
+        }]},
+        options:{
+          responsive:true, maintainAspectRatio:false,
+          plugins:{
+            legend:{display:false},
+            datalabels:{
+              color:'#fff', font:{weight:'700',size:14},
+              formatter:v=> `${v.toFixed(2)}%`,
+              anchor:'center', align:'center', clamp:true
+            },
+            tooltip:{callbacks:{label:(ctx)=>`${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}%`}}
+          },
+          scales:{ y:{ title:{display:true,text:'Δ % vs. Invista'}, ticks:{callback:v=>v+'%'} } }
+        },
+        plugins:[ChartDataLabels]
+      });
+    }
+
+    // ===== Cards melhor/pior/média
+    function updateCards(){
+      const comps = suppliers.filter(s=>s.key!==baseline.key);
+      const best  = comps.reduce((m,s)=> s.cost < m.cost ? s : m, comps[0]);
+      const worst = comps.reduce((m,s)=> s.cost > m.cost ? s : m, comps[0]);
+      const avg   = comps.reduce((sum,s)=> sum + s.cost, 0) / comps.length;
+
+      document.getElementById('best-info').innerHTML =
+        `<span style="color:${cssVarToColor(best.color)};font-weight:700">${best.name}</span> — R$ ${best.cost.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}/kg`;
+      document.getElementById('worst-info').innerHTML =
+        `<span style="color:${cssVarToColor(worst.color)};font-weight:700">${worst.name}</span> — R$ ${worst.cost.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}/kg`;
+      document.getElementById('avg-info').innerHTML =
+        `R$ ${avg.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}/kg`;
+    }
+
+    // ===== Tabela de projeção
+    function renderTable(){
+      const tbody = document.querySelector('#saving-table tbody');
+      tbody.innerHTML = '';
+      const totalKg = MOQ_MENSAL * mesesHorizonte;
+      document.getElementById('rangeInfo').textContent =
+        `Horizonte: ${mesesHorizonte} ${mesesHorizonte===1?'mês':'meses'} • Volume total: ${totalKg.toLocaleString('pt-BR')} kg`;
+
+      suppliers.filter(s=>s.key!==baseline.key)
+        .forEach(s=>{
+          const dKg = s.cost - baseline.cost;
+          const dR$ = dKg * totalKg;
+          const dPct = deltaPct(s);
+          const cls = dR$ < 0 ? 'good' : (dR$ > 0 ? 'bad' : '');
+          const sign = dPct >= 0 ? '+' : '';
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><span style="color:${cssVarToColor(s.color)};font-weight:700">${s.name}</span></td>
+            <td>R$ ${s.cost.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+            <td class="${cls}">${formatBRL(dR$)}</td>
+            <td class="${cls}">${sign}${dPct.toFixed(2)}%</td>`;
+          tbody.appendChild(tr);
+        });
+    }
+
+    // ===== Modal meses
+    const modal=document.getElementById('modalBackdrop');
+    const monthsGrid=document.getElementById('monthsGrid');
+    function openModal(){
+      monthsGrid.innerHTML='';
+      for(let i=1;i<=12;i++){
+        const b=document.createElement('button');
+        b.className='month-btn'+(i===mesesHorizonte?' active':'');
+        b.textContent=i;
+        b.onclick=()=>{mesesHorizonte=i;[...monthsGrid.children].forEach(c=>c.classList.remove('active'));b.classList.add('active');renderTable();};
+        monthsGrid.appendChild(b);
+      }
+      modal.style.display='flex'; modal.setAttribute('aria-hidden','false');
+    }
+    function closeModal(){ modal.style.display='none'; modal.setAttribute('aria-hidden','true'); }
+    document.getElementById('btnMeses').onclick=openModal;
+    document.getElementById('btnFechar').onclick=closeModal;
+    modal.addEventListener('click',e=>{ if(e.target===modal) closeModal(); });
+
+    // Init
+    window.onload=()=>{ renderDeltaChart(); updateCards(); renderTable(); };
+  </script>
+</body>
+</html>
+
+
+
+
